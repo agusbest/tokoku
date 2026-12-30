@@ -258,10 +258,19 @@ function seedDb() {
         if (db.stok[barangId]) db.stok[barangId][tokoId] = qty;
     });
 
+    tandaiAwalDemo(db);
+
     return db;
 }
 
 /* ----------------------------- Akses DB ----------------------------- */
+
+// Nomor terakhir saat demo dimulai; data dengan nomor di atasnya dihitung sebagai data baru.
+function tandaiAwalDemo(data) {
+    if (data.demoBase) return false;
+    data.demoBase = { ...data.seq };
+    return true;
+}
 
 // Data lama masih punya lokasi "gudang": stok & catatannya dipindah ke toko pertama,
 // lalu lokasi gudangnya dihapus. Mengembalikan true kalau ada yang diubah.
@@ -293,7 +302,8 @@ export function getDb() {
         const raw = localStorage.getItem(DB_KEY);
         if (raw) {
             cache = JSON.parse(raw);
-            if (hapusGudang(cache)) saveDb();
+            const diubah = hapusGudang(cache);
+            if (tandaiAwalDemo(cache) || diubah) saveDb();
             return cache;
         }
     } catch {
@@ -347,6 +357,7 @@ export function resetDb({ kosong = false } = {}) {
             kirims: [],
             biayas: [],
         };
+        cache.demoBase = { ...cache.seq };
     } else {
         cache = seedDb();
     }
@@ -366,6 +377,7 @@ export function importDbJson(text) {
     data.biayas = data.biayas || [];
     data.stok = data.stok || {};
     hapusGudang(data);
+    tandaiAwalDemo(data);
     cache = data;
     saveDb();
 }

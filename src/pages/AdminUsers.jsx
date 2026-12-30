@@ -7,6 +7,8 @@ import useCurrentUser from '../hooks/useCurrentUser';
 import { createUser, deleteUser, getTokos, getUsers, logout, updateUser } from '../services/api';
 
 import Loader from '../components/Loader';
+import KuotaDemo from '../components/KuotaDemo';
+import { getKuota } from '../services/demo';
 const emptyForm = {
     name: '',
     email: '',
@@ -123,6 +125,8 @@ function AdminUsers() {
 
     const isSelf = editing && me && editing.id === me.id;
 
+    const kuota = getKuota('user');
+
     return (
         <main className="admin-page">
             <AdminNavbar onLogout={handleLogout} />
@@ -134,14 +138,16 @@ function AdminUsers() {
                         <h2>KELOLA USER</h2>
                         <p>
                             Admin bisa mengakses semua fitur dan semua toko. Karyawan hanya melihat
-                            transaksi & stok tokonya sendiri (hari ini), serta bisa upload paket, games & testimoni.
+                            transaksi & stok tokonya sendiri (hari ini).
                         </p>
                     </div>
 
-                    <button type="button" className="btn-primary" onClick={openCreate}>
+                    <button type="button" className="btn-primary" onClick={openCreate} disabled={kuota.penuh}>
                         + TAMBAH USER
                     </button>
                 </div>
+
+                <KuotaDemo nama="user" kuota={kuota} />
 
                 {success && (
                     <div className="admin-success">

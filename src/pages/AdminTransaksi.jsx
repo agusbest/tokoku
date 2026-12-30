@@ -10,6 +10,8 @@ import { barangTanpaStok, exportExcel, formatAngka, kategoriTanpaStok } from '..
 import { KATEGORI, METODE_BAYAR, SATUAN } from '../constants';
 
 import Loader from '../components/Loader';
+import KuotaDemo from '../components/KuotaDemo';
+import { getKuota } from '../services/demo';
 import {
     createTransaksi,
     deleteTransaksi,
@@ -242,6 +244,7 @@ function AdminTransaksi({ jenis = 'penjualan' }) {
     const total = subtotal - diskon;
 
     const openCreate = () => {
+        if (getKuota(jenis).penuh) return;
         setEditing(null);
         setForm({
             ...initialForm(jenis),
@@ -589,6 +592,8 @@ function AdminTransaksi({ jenis = 'penjualan' }) {
     /* --------------------------- Render --------------------------- */
 
 
+    const kuota = getKuota(jenis);
+
     return (
         <main className={`admin-page trx-page trx-${cfg.accent}`}>
             <div className="scanlines" />
@@ -610,7 +615,7 @@ function AdminTransaksi({ jenis = 'penjualan' }) {
                         </p>
                     </div>
 
-                    <button type="button" className="btn-primary" onClick={openCreate}>
+                    <button type="button" className="btn-primary" onClick={openCreate} disabled={kuota.penuh}>
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                             <path
                                 d="M12 5v14M5 12h14"
@@ -623,6 +628,8 @@ function AdminTransaksi({ jenis = 'penjualan' }) {
                         {cfg.addLabel}
                     </button>
                 </div>
+
+                <KuotaDemo nama={jenis} kuota={kuota} />
 
                 {successMessage && (
                     <div className="admin-success">

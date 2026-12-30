@@ -5,6 +5,8 @@ import { createToko, deleteToko, getTokos, logout, updateToko } from '../service
 
 import Loader from '../components/Loader';
 import DataPanel from '../components/DataPanel';
+import KuotaDemo from '../components/KuotaDemo';
+import { getKuota } from '../services/demo';
 const emptyForm = {
     nama: '',
     kode: '',
@@ -109,6 +111,8 @@ function AdminToko() {
         }
     };
 
+    const kuota = getKuota('toko');
+
     return (
         <main className="admin-page">
             <AdminNavbar onLogout={handleLogout} />
@@ -124,10 +128,12 @@ function AdminToko() {
                         </p>
                     </div>
 
-                    <button type="button" className="btn-primary" onClick={openCreate}>
+                    <button type="button" className="btn-primary" onClick={openCreate} disabled={kuota.penuh}>
                         + TAMBAH TOKO
                     </button>
                 </div>
+
+                <KuotaDemo nama="toko" kuota={kuota} />
 
                 {success && (
                     <div className="admin-success">

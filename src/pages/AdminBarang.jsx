@@ -15,6 +15,8 @@ import { formatAngka, formatRupiah, kategoriTanpaStok } from "../utils";
 import { KATEGORI, SATUAN } from "../constants";
 
 import Loader from '../components/Loader';
+import KuotaDemo from '../components/KuotaDemo';
+import { getKuota } from '../services/demo';
 
 const KONDISI = SATUAN;
 
@@ -162,6 +164,8 @@ function AdminBarang() {
   const paging = usePagination(rows, { perPage: 10, resetKey: `${search}|${kategori}` });
   const pageRows = paging.rows;
 
+  const kuota = getKuota('barang');
+
   return (
     <main className="admin-page">
       <AdminNavbar onLogout={handleLogout} />
@@ -181,11 +185,13 @@ function AdminBarang() {
           <button
             type="button"
             className="btn-primary"
-            onClick={() => openCreate()}
+            onClick={() => openCreate()} disabled={kuota.penuh}
           >
             + TAMBAH BARANG
           </button>
         </div>
+
+        <KuotaDemo nama="barang" kuota={kuota} />
 
         {success && (
           <div className="admin-success">

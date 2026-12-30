@@ -8,6 +8,7 @@
 */
 
 import { addDays, getDb, nextId, nowIso, saveDb, tx } from './db';
+import { cekKuota } from './demo';
 import { kategoriTanpaStok, todayJakarta } from '../utils';
 
 const wait = (ms = 80) => new Promise((r) => setTimeout(r, ms));
@@ -207,6 +208,7 @@ export const createToko = (payload) =>
     run(() =>
         tx((db) => {
             requireAdmin(meFromToken(db));
+            cekKuota(db, 'toko');
             const toko = { id: nextId(db, 'toko'), ...validToko(db, payload), created_at: nowIso() };
             db.tokos.push(toko);
             Object.values(db.stok).forEach((s) => {
@@ -271,6 +273,7 @@ export const createUser = (payload) =>
     run(() =>
         tx((db) => {
             requireAdmin(meFromToken(db));
+            cekKuota(db, 'user');
             const u = { id: nextId(db, 'user'), ...validUser(db, payload), password: payload.password, created_at: nowIso() };
             db.users.push(u);
             return { message: `User ${u.name} ditambahkan.`, data: publicUser(db, u) };
@@ -361,6 +364,7 @@ export const createBarang = (payload) =>
     run(() =>
         tx((db) => {
             requireAdmin(meFromToken(db));
+            cekKuota(db, 'barang');
             const b = { id: nextId(db, 'barang'), ...validBarang(db, payload), created_at: nowIso() };
             db.barangs.push(b);
             const s = stokOf(db, b.id);
@@ -635,6 +639,7 @@ const buildTrx = (db, me, payload, existing) => {
 
         if (!b) {
             // Barang baru otomatis masuk daftar barang
+            cekKuota(db, 'barang');
             b = {
                 id: nextId(db, 'barang'),
                 nama,
@@ -694,6 +699,7 @@ export const createTransaksi = (payload) =>
         tx((db) => {
             const me = meFromToken(db);
             const data = buildTrx(db, me, payload);
+            cekKuota(db, data.jenis);
             cekStokCukup(db, data);
             const trx = {
                 id: nextId(db, 'transaksi'),
@@ -883,6 +889,7 @@ export const createBiaya = (payload) =>
         tx((db) => {
             const me = meFromToken(db);
             const data = validBiaya(db, me, payload);
+            cekKuota(db, 'biaya');
             const b = { id: nextId(db, 'biaya'), kode: nextKode(db.biayas, 'BY', data.tanggal), ...data, user_id: me.id, created_at: nowIso() };
             db.biayas.push(b);
             return { message: `Biaya ${b.kode} tersimpan.`, data: biayaRelasi(db, b) };

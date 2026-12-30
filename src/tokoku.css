@@ -1402,3 +1402,29 @@ body {
     display: none !important;
   }
 }
+
+/* ---------- Batas versi demo ---------- */
+
+.kuota-demo {
+  margin: 0 0 16px !important;
+  padding: 10px 14px;
+  border: 1px solid #d8dfea;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--tk-muted) !important;
+  font-family: 'Outfit', sans-serif;
+  font-size: 13.5px;
+}
+
+.kuota-demo.penuh {
+  border-color: var(--tk-orange);
+  background: var(--tk-orange-soft);
+  color: #9a4d00 !important;
+  font-weight: 600;
+}
+
+.admin-page .btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}

@@ -9,6 +9,8 @@ import useCurrentUser from '../hooks/useCurrentUser';
 import { createBiaya, deleteBiaya, getBiayas, getTokos, logout, updateBiaya, uploadImage } from '../services/api';
 import { KATEGORI_BIAYA, METODE_BAYAR } from '../constants';
 import { exportExcel, formatAngka, formatRupiah, todayJakarta } from '../utils';
+import KuotaDemo from '../components/KuotaDemo';
+import { getKuota } from '../services/demo';
 
 /*
  * Biaya operasional: gaji, sewa, listrik, bensin, plastik, iklan, dll.
@@ -104,6 +106,7 @@ export default function AdminBiaya() {
     };
 
     const openCreate = useCallback(() => {
+        if (getKuota('biaya').penuh) return;
         setEditing(null);
         setForm(emptyForm(admin ? '' : String(user?.toko_id || '')));
         setFormError('');
@@ -254,6 +257,8 @@ export default function AdminBiaya() {
     const pageRows = paging.rows;
     const maxKat = Math.max(1, ...(meta?.per_kategori || []).map((k) => k.total));
 
+    const kuota = getKuota('biaya');
+
     return (
         <main className="admin-page trx-page trx-biaya">
             <AdminNavbar onLogout={handleLogout} />
@@ -269,10 +274,12 @@ export default function AdminBiaya() {
                                 : `Catat pengeluaran hari ini di ${user?.toko?.nama || 'toko Anda'}, misalnya beli plastik atau bensin antar barang.`}
                         </p>
                     </div>
-                    <button type="button" className="btn-primary" onClick={openCreate}>
+                    <button type="button" className="btn-primary" onClick={openCreate} disabled={kuota.penuh}>
                         + CATAT BIAYA
                     </button>
                 </div>
+
+                <KuotaDemo nama="biaya" kuota={kuota} />
 
                 {success && (
                     <div className="admin-success">
