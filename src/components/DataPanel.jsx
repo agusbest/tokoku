@@ -42,7 +42,7 @@ export default function DataPanel() {
 
     const reset = (kosong) => {
         const tanya = kosong
-            ? 'Semua data akan dihapus dan dimulai dari nol (tersisa 1 gudang, 1 toko & akun admin). Backup dulu bila perlu. Lanjutkan?'
+            ? 'Semua data akan dihapus dan dimulai dari nol (tersisa 1 toko & akun admin). Backup dulu bila perlu. Lanjutkan?'
             : 'Semua data akan diganti dengan data contoh. Lanjutkan?';
         if (!window.confirm(tanya)) return;
         resetDb({ kosong });

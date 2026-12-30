@@ -909,7 +909,7 @@ function AdminTransaksi({ jenis = 'penjualan' }) {
                         <form onSubmit={handleSubmit}>
                             <div className="trx-form-grid trx-form-grid-head">
                                 <div className="form-group">
-                                    <label htmlFor="trx-toko">{jenis === 'pembelian' && admin ? 'LOKASI (GUDANG / TOKO)' : 'TOKO'}</label>
+                                    <label htmlFor="trx-toko">TOKO</label>
                                     {admin && !editing ? (
                                         <select
                                             id="trx-toko"

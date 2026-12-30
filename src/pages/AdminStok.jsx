@@ -134,7 +134,7 @@ function AdminStok() {
             ...tokos.map((t) => ({ header: `Stok ${t.nama}`, key: `t${t.id}`, width: 20, type: 'number' })),
             ...(admin ? [{ header: 'Total Stok', key: 'total', width: 11, type: 'number' }] : []),
             { header: 'Stok Minimum', key: 'min', width: 13, type: 'number' },
-            { header: 'Perlu Dikirim Ke', key: 'kirim', width: 24 },
+            { header: 'Hampir Habis Di', key: 'kirim', width: 24 },
             { header: 'Harga Jual', key: 'harga', width: 16, type: 'rupiah' },
         ];
 
@@ -196,7 +196,7 @@ function AdminStok() {
                         <h2>STOK BARANG</h2>
                         <p>
                             {admin
-                                ? 'Stok di gudang dan tiap toko. Bertambah dari Pembelian, berkurang dari Penjualan. Kategori Jasa tidak dihitung stoknya.'
+                                ? 'Stok di tiap toko. Bertambah dari Pembelian, berkurang dari Penjualan. Kategori Jasa tidak dihitung stoknya.'
                                 : `Stok di ${user?.toko?.nama || 'toko Anda'}. Barang yang hampir habis perlu segera dibeli lagi.`}
                         </p>
                     </div>
@@ -235,7 +235,7 @@ function AdminStok() {
                         className={`dash-stat stk-filter-card ${filter === 'kirim' ? 'active' : ''}`}
                         onClick={() => setFilter(filter === 'kirim' ? '' : 'kirim')}
                     >
-                        <span>{admin ? 'Perlu dikirim ke toko' : 'Hampir habis'}</span>
+                        <span>Hampir habis</span>
                         <strong className={meta?.perlu_kirim ? 'neg' : ''}>{meta?.perlu_kirim || 0} barang</strong>
                         <small>Di bawah stok minimum</small>
                     </button>
@@ -272,7 +272,7 @@ function AdminStok() {
                         <select value={filter} onChange={(e) => setFilter(e.target.value)}>
                             <option value="">SEMUA BARANG</option>
                             <option value="ada">YANG ADA STOK</option>
-                            <option value="kirim">{admin ? 'PERLU DIKIRIM' : 'HAMPIR HABIS'}</option>
+                            <option value="kirim">HAMPIR HABIS</option>
                             <option value="habis">STOK HABIS</option>
                         </select>
                     </div>
@@ -355,7 +355,7 @@ function AdminStok() {
                                             ) : row.perlu_kirim.length > 0 ? (
                                                 <span className="stk-warn">
                                                     {admin
-                                                        ? `Perlu kirim ke ${row.perlu_kirim.map((id) => tokos.find((t) => t.id === id)?.kode).join(', ')}`
+                                                        ? `Perlu restok di ${row.perlu_kirim.map((id) => tokos.find((t) => t.id === id)?.kode).join(', ')}`
                                                         : 'Hampir habis'}
                                                 </span>
                                             ) : (

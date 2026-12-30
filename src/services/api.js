@@ -195,7 +195,7 @@ const validToko = (db, payload, ignoreId) => {
     return {
         nama: String(payload.nama).trim(),
         kode,
-        jenis: payload.jenis === 'gudang' ? 'gudang' : 'toko',
+        jenis: 'toko',
         alamat: payload.alamat || '',
         telepon: payload.telepon || '',
         catatan_nota: payload.catatan_nota || '',

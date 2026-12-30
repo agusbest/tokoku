@@ -185,26 +185,6 @@ function AdminDashboard() {
               Ringkasan transaksi <b>{labelPeriode}</b> · {namaToko || "-"}
             </p>
           </div>
-
-          <div className="dash-head-actions">
-            <Link to="/admin/penjualan?baru=1" className="dash-btn">+ Penjualan</Link>
-            <Link to="/admin/biaya?baru=1" className="dash-btn ghost">+ Biaya</Link>
-            {admin && (
-              <select
-                className="dash-toko-select"
-                value={tokoId}
-                onChange={(e) => setTokoId(e.target.value)}
-                aria-label="Pilih toko"
-              >
-                <option value="">Semua Toko</option>
-                {tokos.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.nama}
-                  </option>
-                ))}
-              </select>
-            )}
-          </div>
         </div>
 
         {admin && (
@@ -243,6 +223,19 @@ function AdminDashboard() {
                 onChange={(e) => setSampai(e.target.value)}
               />
             </label>
+            <select
+              className="dash-toko-select"
+              value={tokoId}
+              onChange={(e) => setTokoId(e.target.value)}
+              aria-label="Pilih toko"
+            >
+              <option value="">Semua Toko</option>
+              {tokos.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.nama}
+                </option>
+              ))}
+            </select>
           </div>
         )}
 

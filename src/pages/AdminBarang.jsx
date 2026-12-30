@@ -514,7 +514,7 @@ function AdminBarang() {
 
               <small className="modal-note">
                 Stok minimum: bila stok di toko di bawah angka ini, barang
-                ditandai “Perlu kirim” di menu Stok. Harga beli & jual terisi
+                ditandai “Perlu restok” di menu Stok. Harga beli & jual terisi
                 otomatis dari transaksi terakhir.
               </small>
 

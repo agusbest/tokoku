@@ -13,10 +13,9 @@ Tampilan ramah pemula, bisa dipasang di HP (PWA), dan **tidak butuh server**: se
 | **Pembelian Stok** | Belanja stok dari pemasok; stok bertambah & harga modal tersimpan otomatis |
 | **Biaya Operasional** | Gaji, sewa, listrik, bensin, plastik, iklan, dll. + foto nota/struk |
 | **Daftar Barang** | Master barang dengan foto, SKU, kategori, satuan, harga beli/jual, stok minimum |
-| **Stok Barang** | Stok per gudang & toko, tanda "perlu kirim", stok awal / koreksi, ekspor Excel |
-| **Kirim Stok** | Pindahkan barang dari gudang ke toko (atau antar toko) |
+| **Stok Barang** | Stok per toko, tanda "perlu restok", stok awal / koreksi, ekspor Excel |
 | **Laporan Keuangan** | Laba rugi (penjualan − modal − biaya), grafik harian, uang masuk/keluar, produk terlaris & paling untung, per kategori, per metode bayar, per toko. Cetak/PDF & ekspor Excel |
-| **Toko & Data** | Kelola gudang/cabang, backup & pulihkan data (JSON), isi ulang data contoh, mulai dari nol |
+| **Toko & Data** | Kelola toko/cabang, backup & pulihkan data (JSON), isi ulang data contoh, mulai dari nol |
 | **Kelola User** | Admin (semua toko) & karyawan (hanya toko sendiri, transaksi hari ini) |
 
 ## Akun demo

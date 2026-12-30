@@ -2,7 +2,7 @@
 |--------------------------------------------------------------------------
 | Database lokal Tokoku (localStorage)
 |--------------------------------------------------------------------------
-| Semua data (toko, user, barang, stok, transaksi, kirim stok, biaya)
+| Semua data (toko, user, barang, stok, transaksi, biaya)
 | disimpan di browser. Tidak butuh server, jadi bisa langsung di-deploy
 | ke Vercel sebagai demo. Data contoh dibuat otomatis saat pertama dibuka
 | dan bisa di-reset dari menu Pengaturan > Toko.
@@ -36,7 +36,6 @@ function rng(seed) {
 /* --------------------------- Data contoh --------------------------- */
 
 const TOKOS = [
-    { id: 1, nama: 'Gudang Pusat', kode: 'GDG', jenis: 'gudang', alamat: 'Jl. Melati No. 8, Bekasi', telepon: '081234567890', catatan_nota: '', is_active: true },
     { id: 2, nama: 'Tokoku Pusat', kode: 'TK1', jenis: 'toko', alamat: 'Jl. Merdeka No. 12, Bekasi', telepon: '081234567891', catatan_nota: 'Barang yang sudah dibeli tidak dapat ditukar kecuali rusak dari pabrik.', is_active: true },
     { id: 3, nama: 'Tokoku Cabang Cikarang', kode: 'TK2', jenis: 'toko', alamat: 'Jl. Raya Industri No. 45, Cikarang', telepon: '081234567892', catatan_nota: 'Terima kasih sudah belanja di Tokoku!', is_active: true },
 ];
@@ -109,7 +108,7 @@ function seedDb() {
             gambar: `/images/produk/${img}.svg`,
             created_at: `${start}T01:00:00.000Z`,
         });
-        db.stok[id] = { 1: 0, 2: 0, 3: 0 };
+        db.stok[id] = { 2: 0, 3: 0 };
     });
 
     const stokBarang = db.barangs.filter((b) => b.kategori !== 'Jasa');
@@ -140,11 +139,10 @@ function seedDb() {
         });
     };
 
-    // Stok awal di gudang & toko
+    // Stok awal di tiap toko
     stokBarang.forEach((b) => {
-        db.stok[b.id][1] = randInt(90, 140);
-        db.stok[b.id][2] = randInt(30, 45);
-        db.stok[b.id][3] = randInt(22, 35);
+        db.stok[b.id][2] = randInt(60, 90);
+        db.stok[b.id][3] = randInt(45, 70);
     });
 
     for (let d = 0; d <= HARI; d += 1) {
@@ -152,52 +150,25 @@ function seedDb() {
         const isToday = d === HARI;
         const nowHour = isToday ? Math.max(9, new Date(Date.now() + 7 * 3600e3).getUTCHours()) : 21;
 
-        // Pembelian ke gudang 2x seminggu
+        // Pembelian (restok) tiap toko 2x seminggu
         if (d % 7 === 1 || d % 7 === 4) {
-            const items = stokBarang
-                .filter((b) => db.stok[b.id][1] < 90)
-                .map((b) => ({ b, qty: randInt(60, 100) }));
-            if (items.length) {
+            [2, 3].forEach((tokoId) => {
+                const items = stokBarang
+                    .filter((b) => db.stok[b.id][tokoId] < 45)
+                    .map((b) => ({ b, qty: randInt(30, 50) }));
+                if (!items.length) return;
                 addTrx({
                     jenis: 'pembelian',
-                    toko_id: 1,
+                    toko_id: tokoId,
                     user_id: 1,
                     tanggal,
                     pihak_nama: pick(PEMASOK),
                     metode_bayar: 'Transfer',
                     items: items.map(({ b, qty }) => {
-                        db.stok[b.id][1] += qty;
+                        db.stok[b.id][tokoId] += qty;
                         return { barang_id: b.id, nama: b.nama, kategori: b.kategori, kondisi: b.kondisi, qty, harga: b.harga_beli_terakhir, modal: b.harga_beli_terakhir };
                     }),
                     created_at: jam(tanggal, 8, randInt(0, 50)),
-                });
-            }
-        }
-
-        // Kirim stok gudang -> toko setiap 2 hari (kecuali hari ini)
-        if (d % 2 === 0 && !isToday) {
-            [2, 3].forEach((tokoId) => {
-                const items = stokBarang
-                    .filter((b) => db.stok[b.id][tokoId] < b.stok_minimum * 4 && db.stok[b.id][1] > 10)
-                    .map((b) => ({ b, qty: Math.min(db.stok[b.id][1] - 5, randInt(20, 35)) }))
-                    .filter((x) => x.qty > 0);
-                if (!items.length) return;
-                const id = ++db.seq.kirim;
-                const tgl = tanggal.replace(/-/g, '').slice(2);
-                db.kirims.push({
-                    id,
-                    kode: `KS-${tgl}-${pad(id)}`,
-                    tanggal,
-                    dari_toko_id: 1,
-                    ke_toko_id: tokoId,
-                    catatan: 'Restock rutin',
-                    user_id: 1,
-                    items: items.map(({ b, qty }) => {
-                        db.stok[b.id][1] -= qty;
-                        db.stok[b.id][tokoId] += qty;
-                        return { barang_id: b.id, nama: b.nama, kondisi: b.kondisi, qty };
-                    }),
-                    created_at: jam(tanggal, 7, randInt(0, 40)),
                 });
             });
         }
@@ -271,7 +242,7 @@ function seedDb() {
             biaya(3, 'Gaji Karyawan', 'Gaji penjaga cabang (Dodi)', 1700000);
         }
         if (d % 7 === 3) {
-            biaya(1, 'Transportasi & Ongkir', 'Bensin pickup antar stok', randInt(6, 10) * 10000, 'Tunai');
+            biaya(2, 'Transportasi & Ongkir', 'Bensin ambil barang ke grosir', randInt(6, 10) * 10000, 'Tunai');
         }
         if (d % 10 === 4) {
             biaya(pick([2, 3]), 'Kemasan & Plastik', 'Kantong plastik & lakban', randInt(5, 9) * 10000, 'Tunai');
@@ -292,6 +263,29 @@ function seedDb() {
 
 /* ----------------------------- Akses DB ----------------------------- */
 
+// Data lama masih punya lokasi "gudang": stok & catatannya dipindah ke toko pertama,
+// lalu lokasi gudangnya dihapus. Mengembalikan true kalau ada yang diubah.
+function hapusGudang(data) {
+    const gudang = (data.tokos || []).filter((t) => t.jenis === 'gudang').map((t) => t.id);
+    const tujuan = (data.tokos || []).find((t) => t.jenis !== 'gudang');
+    if (!gudang.length || !tujuan) return false;
+
+    Object.values(data.stok || {}).forEach((s) => {
+        gudang.forEach((id) => {
+            s[tujuan.id] = (s[tujuan.id] || 0) + (s[id] || 0);
+            delete s[id];
+        });
+    });
+    [data.transaksis, data.biayas, data.users].forEach((list) =>
+        (list || []).forEach((x) => {
+            if (gudang.includes(x.toko_id)) x.toko_id = tujuan.id;
+        }),
+    );
+    data.tokos = data.tokos.filter((t) => !gudang.includes(t.id));
+    data.kirims = [];
+    return true;
+}
+
 export function getDb() {
     if (cache) return cache;
 
@@ -299,6 +293,7 @@ export function getDb() {
         const raw = localStorage.getItem(DB_KEY);
         if (raw) {
             cache = JSON.parse(raw);
+            if (hapusGudang(cache)) saveDb();
             return cache;
         }
     } catch {
@@ -344,7 +339,7 @@ export function resetDb({ kosong = false } = {}) {
         cache = {
             ...fresh,
             seq: { toko: 2, user: 1, barang: 0, transaksi: 0, kirim: 0, biaya: 0 },
-            tokos: fresh.tokos.slice(0, 2).map((t) => (t.id === 2 ? { ...t, nama: 'Toko Saya', kode: 'TK1' } : t)),
+            tokos: fresh.tokos.slice(0, 1).map((t) => (t.id === 2 ? { ...t, nama: 'Toko Saya', kode: 'TK1' } : t)),
             users: fresh.users.slice(0, 1),
             barangs: [],
             stok: {},
@@ -370,6 +365,7 @@ export function importDbJson(text) {
     data.kirims = data.kirims || [];
     data.biayas = data.biayas || [];
     data.stok = data.stok || {};
+    hapusGudang(data);
     cache = data;
     saveDb();
 }

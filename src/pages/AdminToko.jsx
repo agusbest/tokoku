@@ -117,9 +117,9 @@ function AdminToko() {
                 <div className="admin-heading">
                     <div>
                         <span>// PENGATURAN</span>
-                        <h2>TOKO & GUDANG</h2>
+                        <h2>DAFTAR TOKO</h2>
                         <p>
-                            Gudang & cabang usaha Anda. Setiap toko punya transaksi, stok dan karyawan sendiri.
+                            Cabang usaha Anda. Setiap toko punya transaksi, stok dan karyawan sendiri.
                             Nama, alamat & nomor WA toko tampil di nota dan faktur.
                         </p>
                     </div>
@@ -211,28 +211,6 @@ function AdminToko() {
                                         placeholder="DPK"
                                         required
                                     />
-                                </div>
-                            </div>
-
-                            <div className="form-group">
-                                <label>JENIS LOKASI</label>
-                                <div className="pnl-role-pick">
-                                    {[
-                                        ['toko', 'Toko', 'Tempat berjualan: bisa penjualan, pembelian & punya karyawan.'],
-                                        ['gudang', 'Gudang', 'Tempat simpan stok (mis. di rumah): pembelian & kirim stok ke toko, tidak untuk penjualan.'],
-                                    ].map(([value, label, desc]) => (
-                                        <label key={value} className={`pnl-role ${form.jenis === value ? 'active' : ''}`}>
-                                            <input
-                                                type="radio"
-                                                name="jenis"
-                                                value={value}
-                                                checked={form.jenis === value}
-                                                onChange={() => setForm({ ...form, jenis: value })}
-                                            />
-                                            <strong>{label}</strong>
-                                            <small>{desc}</small>
-                                        </label>
-                                    ))}
                                 </div>
                             </div>
 
